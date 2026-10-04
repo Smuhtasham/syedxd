@@ -1,21 +1,25 @@
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
 import About from '@/components/About'
-import Work from '@/components/Work'
-import Skills from '@/components/Skills'
+import Marquee from '@/components/Marquee'
+import Stack from '@/components/Stack'
+import Experience from '@/components/Experience'
 import Projects from '@/components/Projects'
-import Footer from '@/components/Footer'
+import Contact from '@/components/Contact'
 
 export default function Home() {
   return (
     <>
       <Navbar />
-      <Hero />
-      <About />
-      <Work />
-      <Skills />
-      <Projects />
-      <Footer />
+      <main>
+        <Hero />
+        <About />
+        <Marquee />
+        <Stack />
+        <Experience />
+        <Projects />
+      </main>
+      <Contact />
     </>
   )
 }

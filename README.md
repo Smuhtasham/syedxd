@@ -1,70 +1,42 @@
-# Getting Started with Create React App
+# syedxd
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Portfolio of Syed Muhammad Muhtasham, full stack developer. Live at [syedxd.vercel.app](https://syedxd.vercel.app).
 
-## Available Scripts
+## Stack
 
-In the project directory, you can run:
+- **Next.js 16** (App Router) + **React 19**, **Tailwind CSS 4**
+- **Three.js** via React Three Fiber + Drei for the hero scene (client / server / data layers with live request packets)
+- **GSAP** (ScrollTrigger, SplitText) for scroll-driven animation, text reveals and the pinned horizontal projects gallery
+- **Lenis** for smooth scrolling, synced to GSAP's ticker
+- **Framer Motion** for the navbar, mobile menu, cursor light, tilt cards, magnetic buttons and the experience tabs
+- **cobe** for the draggable globe in the About section
+- **Geist** (variable weight) so letters in the hero name and footer wordmark thicken as the cursor approaches
 
-### `npm start`
+## Scripts
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```bash
+npm install
+npm run dev       # http://localhost:3000
+npm run build
+npm run preview   # serve the production build
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Editing content
 
-### `npm test`
+All copy lives in [`lib/data.js`](lib/data.js): profile, about text, stats, stack layers, experience and projects.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Tech names in `layers[].tech` map to icons in [`components/ui/TechIcon.jsx`](components/ui/TechIcon.jsx).
+- Each project's `art` picks a generated visual from [`components/ProjectArt.jsx`](components/ProjectArt.jsx) (`dashboard`, `nft`, `ai`, `orbit`, `type`). Set `live` to show a live-site link.
+- The résumé is served from `public/resume.pdf`.
 
-### `npm run build`
+## Structure
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```
+app/            layout, page, global styles, Open Graph image
+components/     page sections (Hero, About, Stack, Experience, Projects, Contact, ...)
+components/three/StackScene.jsx   the 3D hero scene
+components/ui/  shared primitives (SplitReveal, Magnetic, Cursor, AnchorLink, ...)
+lib/            content data, GSAP setup, shared runtime state
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+All motion respects `prefers-reduced-motion`. With it on, the preloader, smooth scrolling and pinning are skipped, and the 3D scene stays still.

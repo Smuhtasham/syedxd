@@ -1,44 +1,319 @@
 @import "tailwindcss";
 
 @theme {
-  --font-family-sans: var(--font-inter), 'Inter', sans-serif;
-  --font-family-display: var(--font-outfit), 'Outfit', sans-serif;
+  --font-sans: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--ff-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--ff-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-bg: #0D0618;
-  --color-surface: #1A0B2E;
-  --color-accent: #7127BA;
-  --color-accent-light: #9D4EDD;
-  --color-accent-muted: #C084FC;
-}
+  --color-ink: #06050b;
+  --color-ink-2: #0c0a14;
+  --color-ink-3: #14111f;
+  --color-fg: #f1effa;
+  --color-mute: #a09cb5;
+  --color-dim: #636078;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-violet: #8b5cf6;
+  --color-violet-soft: #a78bfa;
+  --color-violet-pale: #ddd6fe;
+  --color-teal: #5eead4;
+  --color-pink: #f0abfc;
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background-color: #0D0618;
-  overflow-x: hidden;
-  font-family: var(--font-family-sans);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-family-display);
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-violet);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-violet-soft);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
 }
 
-::-webkit-scrollbar {
-  width: 5px;
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-x { padding-inline: 2.5rem; }
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    overflow: hidden;
+    border-radius: 999px;
+    padding: 0.95rem 1.55rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    isolation: isolate;
+    transition: color 0.4s, border-color 0.4s, box-shadow 0.4s;
+  }
+  /* liquid fill that rises from the bottom on hover */
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    transform: translateY(101%);
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+  .btn:hover::before { transform: translateY(0); }
+  .btn-sm { padding: 0.7rem 1.15rem; font-size: 0.85rem; }
+  .btn-primary { background: var(--color-fg); color: var(--color-ink); }
+  .btn-primary::before { background: var(--color-violet-soft); }
+  .btn-primary:hover { box-shadow: 0 10px 40px -10px var(--color-violet); }
+  .btn-ghost { border: 1px solid var(--color-line-strong); color: var(--color-fg); background: rgb(255 255 255 / 0.02); }
+  .btn-ghost::before { background: rgb(139 92 246 / 0.18); }
+  .btn-ghost:hover { border-color: var(--color-violet-soft); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: rgb(255 255 255 / 0.02);
+    padding: 0.4rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+    color: var(--color-mute);
+  }
+
+  .card {
+    position: relative;
+    border-radius: 28px;
+    border: 1px solid var(--color-line);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01)), var(--color-ink-2);
+  }
+
+  .outline-text {
+    color: transparent;
+    -webkit-text-stroke: 1.2px rgb(255 255 255 / 0.3);
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, var(--color-violet-pale), var(--color-violet-soft) 40%, var(--color-pink) 70%, var(--color-teal));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
-::-webkit-scrollbar-track {
-  background: #0D0618;
+
+/* --- Spotlight: glow + border light that follow the cursor (see ui/Spotlight.jsx) --- */
+.spotlight {
+  --x: 50%;
+  --y: 50%;
+  --spot: 167 139 250;
 }
-::-webkit-scrollbar-thumb {
-  background: #7127BA;
-  border-radius: 4px;
+.spotlight::before,
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+  z-index: 1;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #9D4EDD;
+.spotlight::before {
+  background: radial-gradient(520px circle at var(--x) var(--y), rgb(var(--spot) / 0.13), transparent 42%);
 }
+.spotlight::after {
+  padding: 1px;
+  background: radial-gradient(360px circle at var(--x) var(--y), rgb(var(--spot) / 0.75), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.spotlight:hover::before,
+.spotlight:hover::after { opacity: 1; }
+
+/* --- Global backdrop: aurora + dot grid lit up around the cursor --- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.backdrop-aurora {
+  position: absolute;
+  border-radius: 999px;
+  opacity: 0.55;
+  will-change: transform;
+}
+.backdrop-dots {
+  position: absolute;
+  inset: 0;
+  background-size: 26px 26px;
+  background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.2px);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.6) 100%);
+}
+/* moved with transforms only (ui/Backdrop.jsx) */
+.backdrop-lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.4s;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent);
+  mask-image: radial-gradient(closest-side, #000 20%, transparent);
+}
+.backdrop-lens-dots {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  background-size: 26px 26px;
+  background-image: radial-gradient(rgb(196 181 253 / 0.85) 1.1px, transparent 1.4px);
+  will-change: transform;
+}
+
+@keyframes aurora-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8vw, 6vh) scale(1.15); }
+}
+@keyframes aurora-b {
+  0%, 100% { transform: translate(0, 0) scale(1.1); }
+  50% { transform: translate(-10vw, 4vh) scale(0.95); }
+}
+.animate-aurora-a { animation: aurora-a 22s ease-in-out infinite; }
+.animate-aurora-b { animation: aurora-b 28s ease-in-out infinite; }
+
+/* SplitText line masks: give descenders room under tight leading */
+.split-line-mask {
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+/* Film grain */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Projects: native horizontal scroll fallback on desktop when the pinned
+   GSAP scroll is off (reduced motion). JS sets overflow hidden when pinned. */
+@media (min-width: 768px) {
+  .work-viewport {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* Tech tiles glow in their brand colour */
+.tech-tile {
+  transition: border-color 0.35s, background-color 0.35s, box-shadow 0.35s, transform 0.35s var(--ease-out-expo);
+}
+.tech-tile:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  background-color: color-mix(in srgb, var(--brand) 9%, transparent);
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--brand) 70%, transparent);
+  transform: translateY(-3px);
+}
+.tech-tile svg { transition: color 0.35s, transform 0.35s var(--ease-out-expo), filter 0.35s; }
+.tech-tile:hover svg {
+  color: var(--brand);
+  transform: scale(1.15) rotate(-6deg);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--brand) 60%, transparent));
+}
+
+@keyframes scroll-line {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+.animate-scroll-line { animation: scroll-line 1.8s cubic-bezier(0.76, 0, 0.24, 1) infinite; }
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6%); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.animate-spin-slow { animation: spin-slow 28s linear infinite; }
+.animate-float-y { animation: float-y 6s ease-in-out infinite; }
+.animate-pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+.animate-blink { animation: blink 1s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-ink); }
+::-webkit-scrollbar-thumb { background: #2a2438; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-violet); }
+
+/* Rolling button text (ui/Roll.jsx) */
+.roll-a,
+.roll-b { transition: transform 0.5s var(--ease-out-expo); }
+.roll-b { transform: translateY(100%); }
+:is(.btn, .roll-host):hover .roll-a { transform: translateY(-100%); }
+:is(.btn, .roll-host):hover .roll-b { transform: translateY(0); }
