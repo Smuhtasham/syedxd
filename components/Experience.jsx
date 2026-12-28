@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { prefersReducedMotion } from '@/lib/runtime'
-import { experience, yearsExperience } from '@/lib/data'
+import { experience } from '@/lib/data'
 import SectionHeading from './ui/SectionHeading'
 import Spotlight from './ui/Spotlight'
 import { TECH } from './ui/TechIcon'
@@ -18,10 +18,9 @@ function period(job) {
   return `${fmtMonth(job.start)} – ${job.end ? fmtMonth(job.end) : 'Present'}`
 }
 
-function duration(job) {
+function duration(job, today) {
   const [sy, sm] = job.start.split('-').map(Number)
-  const now = new Date()
-  const [ey, em] = job.end ? job.end.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1]
+  const [ey, em] = job.end ? job.end.split('-').map(Number) : [today.year, today.month]
   const months = (ey - sy) * 12 + (em - sm) + 1
   const y = Math.floor(months / 12)
   const m = months % 12
@@ -37,7 +36,7 @@ const item = {
   shown: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
 }
 
-function Panel({ job, index }) {
+function Panel({ job, index, today }) {
   return (
     <motion.div
       id="exp-panel"
@@ -73,7 +72,7 @@ function Panel({ job, index }) {
 
       <div className="label mt-6 flex flex-wrap gap-x-5 gap-y-2">
         <span>{period(job)}</span>
-        <span suppressHydrationWarning>{duration(job)}</span>
+        <span>{duration(job, today)}</span>
         <span>{job.location}</span>
         <span>{job.type}</span>
       </div>
@@ -125,7 +124,7 @@ function Panel({ job, index }) {
   )
 }
 
-export default function Experience() {
+export default function Experience({ years, today }) {
   const root = useRef(null)
   const tabs = useRef([])
   const [active, setActive] = useState(0)
@@ -169,7 +168,7 @@ export default function Experience() {
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading index="03" label="Experience" title={<>Where I&apos;ve <em>shipped</em></>} />
           <p className="max-w-sm leading-relaxed text-mute md:pb-3">
-            {yearsExperience}+ years across product teams and an agency, from pixel-level UI work to
+            {years}+ years across product teams and an agency, from pixel-level UI work to
             owning features from the database up.
           </p>
         </div>
@@ -226,7 +225,7 @@ export default function Experience() {
             >
               <div ref={content} className="pb-1">
                 <AnimatePresence mode="wait" initial={false}>
-                  <Panel key={active} job={experience[active]} index={active} />
+                  <Panel key={active} job={experience[active]} index={active} today={today} />
                 </AnimatePresence>
               </div>
             </motion.div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { prefersReducedMotion } from '@/lib/runtime'
 import { layers } from '@/lib/data'
@@ -28,6 +28,15 @@ function LayerGlyph({ active, accent }) {
 export default function Stack() {
   const root = useRef(null)
 
+  // Lets a card taller than the screen stick by its bottom edge, so all of it can be scrolled into view.
+  useEffect(() => {
+    const ro = new ResizeObserver((entries) => {
+      entries.forEach(({ target }) => target.style.setProperty('--card-h', `${target.offsetHeight}px`))
+    })
+    root.current.querySelectorAll('.layer-card').forEach((card) => ro.observe(card))
+    return () => ro.disconnect()
+  }, [])
+
   useGSAP(
     () => {
       if (prefersReducedMotion()) return
@@ -40,6 +49,7 @@ export default function Stack() {
           duration: 0.7,
           ease: 'expo.out',
           stagger: 0.035,
+          clearProps: 'transform', // a leftover inline transform blocks the hover lift
           scrollTrigger: { trigger: card, start: 'top 70%', once: true },
         })
 
@@ -49,7 +59,7 @@ export default function Stack() {
         const scrollTrigger = {
           trigger: next,
           start: 'top bottom',
-          end: () => `top ${(window.innerHeight * STICKY_TOP_VH) / 100 + (i + 1) * STICKY_STEP_PX}px`,
+          end: () => `top ${getComputedStyle(next).top}`,
           scrub: true,
           invalidateOnRefresh: true,
         }
@@ -79,7 +89,7 @@ export default function Stack() {
             <div
               key={layer.key}
               className="layer-card sticky mb-[8vh] last:mb-0"
-              style={{ top: `calc(${STICKY_TOP_VH}vh + ${i * STICKY_STEP_PX}px)` }}
+              style={{ top: `min(${STICKY_TOP_VH}vh + ${i * STICKY_STEP_PX}px, 100svh - var(--card-h, 0px) - 1rem)` }}
             >
               <Spotlight as="article" color={layer.accent} className="layer-inner card origin-top overflow-hidden will-change-transform">
                 <div

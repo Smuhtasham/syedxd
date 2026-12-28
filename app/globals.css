@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Room for the sideways project gallery; anything smaller stacks the cards. */
+@custom-variant gallery (@media (min-width: 768px) and (min-height: 580px));
+/* Too short for the full-size project cards. */
+@custom-variant short (@media (min-width: 768px) and (max-height: 800px));
+
 @theme {
   --font-sans: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
@@ -248,9 +253,9 @@
 }
 
 /* Projects: native horizontal scroll fallback on desktop when the pinned
-   GSAP scroll is off (reduced motion). JS sets overflow hidden when pinned. */
-@media (min-width: 768px) {
-  .work-viewport {
+   GSAP scroll is off (reduced motion). JS sets overflow clip when pinned. */
+.work-viewport {
+  @variant gallery {
     overflow-x: auto;
     scrollbar-width: thin;
   }

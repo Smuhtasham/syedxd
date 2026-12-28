@@ -1,14 +1,18 @@
 'use client'
 
-import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Edges, Environment, Float, Html, Lightformer, PerformanceMonitor, Sparkles, useCursor } from '@react-three/drei'
 import * as THREE from 'three'
 import { heroState, prefersReducedMotion, scrollToTarget } from '@/lib/runtime'
+import SceneBoundary from './SceneBoundary'
 
 const SLAB = { w: 3.2, h: 0.16, d: 2.2 }
 const GAP = { min: 0.85, max: 1.75 }
 const TOP = SLAB.h / 2 + 0.012
+const SPREAD = 0.18
+const LIFT = 0.3
+const LABEL_PX = 215
 
 const LAYERS = [
   { key: 'client', label: 'Client', sub: 'React · Next', color: '#a78bfa' },
@@ -39,10 +43,18 @@ function makePackets() {
   }))
 }
 
+function makeCells() {
+  const out = []
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 4; c++)
+      out.push({ x: -1.08 + c * 0.72, z: -0.6 + r * 0.6, speed: 1 + Math.random() * 3, phase: Math.random() * 10 })
+  return out
+}
+
 function Packets({ gapRef, boostRef, reduce }) {
   const mesh = useRef(null)
   const lines = useRef(null)
-  const packets = useMemo(makePackets, [])
+  const [packets] = useState(makePackets)
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
   const linePositions = useMemo(() => new Float32Array(2 * BEAMS.length * 2 * 3), [])
@@ -129,13 +141,7 @@ function ClientTop({ color }) {
 // Rack units with blinking status lights on the server layer.
 function ServerTop({ color, reduce }) {
   const mesh = useRef(null)
-  const cells = useMemo(() => {
-    const out = []
-    for (let r = 0; r < 3; r++)
-      for (let c = 0; c < 4; c++)
-        out.push({ x: -1.08 + c * 0.72, z: -0.6 + r * 0.6, speed: 1 + Math.random() * 3, phase: Math.random() * 10 })
-    return out
-  }, [])
+  const [cells] = useState(makeCells)
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const colors = useMemo(() => new Float32Array(cells.length * 3), [cells])
   const base = useMemo(() => new THREE.Color(color).multiplyScalar(0.35), [color])
@@ -196,14 +202,16 @@ function Slab({ layer, index, hovered, setHovered, showLabels, reduce, innerRef 
   const active = hovered === index
 
   useFrame((_, dt) => {
-    lift.current.position.y = damp(lift.current.position.y, active ? 0.3 : 0, 8, dt)
+    lift.current.position.y = damp(lift.current.position.y, active ? LIFT : 0, 8, dt)
     material.current.emissiveIntensity = damp(material.current.emissiveIntensity, active ? 0.45 : 0, 6, dt)
   })
 
   return (
     <group ref={innerRef}>
-      <group
-        ref={lift}
+      {/* The only hover target, covering the layer at rest and lifted. Handlers on the moving parts make the hover flicker. */}
+      <mesh
+        visible={false}
+        position={[0, (LIFT - SPREAD) / 2, 0]}
         onPointerOver={(e) => {
           e.stopPropagation()
           setHovered(index)
@@ -214,6 +222,9 @@ function Slab({ layer, index, hovered, setHovered, showLabels, reduce, innerRef 
           scrollToTarget('#stack')
         }}
       >
+        <boxGeometry args={[SLAB.w, SLAB.h + SPREAD + LIFT, SLAB.d]} />
+      </mesh>
+      <group ref={lift}>
         <mesh>
           <boxGeometry args={[SLAB.w, SLAB.h, SLAB.d]} />
           <meshStandardMaterial
@@ -271,16 +282,17 @@ function Stack({ reduce, onHover }) {
     return () => window.removeEventListener('pointermove', onMove)
   }, [reduce])
 
-  const scale = wide ? Math.min(0.95, viewport.width / 10.5) : Math.min(0.72, viewport.width / 5.1)
-  const baseX = wide ? Math.min(viewport.width * 0.19, viewport.width / 2 - 3.4 * scale) : 0
-  const baseY = wide ? 0.3 : viewport.height * 0.25
+  const scale = wide ? Math.min(0.88, viewport.width / 11.4) : Math.min(0.72, viewport.width / 5.1)
+  const labels = LABEL_PX / viewport.factor
+  const baseX = wide ? Math.min(viewport.width * 0.19, viewport.width / 2 - 2.1 * scale - labels) : 0
+  const baseY = wide ? 0.4 : viewport.height * 0.25
 
   useFrame(({ clock }, dt) => {
     const p = heroState.progress
     const pe = 1 - (1 - p) * (1 - p)
     const t = clock.elapsedTime
     const idle = reduce ? 0 : Math.sin(t * 0.35) * 0.12
-    const spread = hovered === null ? 0 : 0.18
+    const spread = hovered === null ? 0 : SPREAD
 
     gap.current = damp(gap.current, lerp(GAP.min, GAP.max, pe) + spread, 6, dt)
     boost.current = damp(boost.current, hovered === null ? 1 : 2.6, 4, dt)
@@ -314,7 +326,8 @@ function Stack({ reduce, onHover }) {
   )
 }
 
-function Scene({ reduce, onHover }) {
+// Without memo, every hover re-renders the hero and drei redraws the reflections.
+const Scene = memo(function Scene({ reduce, onHover }) {
   return (
     <>
       <ambientLight intensity={0.25} />
@@ -328,17 +341,7 @@ function Scene({ reduce, onHover }) {
       <Sparkles count={45} scale={[12, 6, 4]} size={2.2} speed={reduce ? 0 : 0.25} opacity={0.45} color="#c4b5fd" />
     </>
   )
-}
-
-class SceneBoundary extends Component {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
-}
+})
 
 export default function StackScene({ eventSource, onHover }) {
   const wrap = useRef(null)
@@ -366,7 +369,8 @@ export default function StackScene({ eventSource, onHover }) {
           camera={{ position: [0, 0, 10], fov: 30 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           eventSource={eventSource}
-          eventPrefix="client"
+          eventPrefix="page"
+          resize={{ offsetSize: true }} // the intro scales the canvas, which would be measured too small
           style={{ pointerEvents: 'none' }}
           onCreated={() => setShown(true)}
         >

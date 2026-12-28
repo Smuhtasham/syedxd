@@ -45,6 +45,23 @@ export default function Navbar() {
     lockScroll(next)
   }
 
+  // Rotating a phone can switch to the desktop layout, which has no button to close the menu.
+  useEffect(() => {
+    if (!open) return
+    const close = () => {
+      setOpen(false)
+      lockScroll(false)
+    }
+    const onKeyDown = (e) => e.key === 'Escape' && close()
+    const desktop = window.matchMedia('(min-width: 768px)')
+    desktop.addEventListener('change', close)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      desktop.removeEventListener('change', close)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
   const pill = hovered ?? active
 
   return (

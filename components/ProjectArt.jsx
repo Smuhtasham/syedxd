@@ -225,11 +225,11 @@ function Site({ accent }) {
       <div className="animate-float-y absolute bottom-[10%] right-[11%] w-[38%] rounded-xl border border-white/10 bg-[#0b0912]/95 p-3 shadow-2xl shadow-black/60">
         <div className="mb-2.5 flex items-center justify-between">
           <span className="font-mono text-[9px] uppercase tracking-widest text-white/50">/admin · enquiries</span>
-          <span className="size-1.5 rounded-full bg-teal" />
+          <span className="size-1.5 shrink-0 rounded-full bg-teal" />
         </div>
         {[0.8, 0.6, 0.7, 0.5].map((w, i) => (
           <div key={i} className="flex items-center gap-2 border-t border-white/5 py-1.5">
-            <span className="size-3 rounded-full bg-white/10" />
+            <span className="size-3 shrink-0 rounded-full bg-white/10" />
             <Bar w={`${w * 60}%`} o={0.18} h={4} />
             <span
               className="ml-auto rounded-full px-1.5 py-0.5 font-mono text-[8px]"

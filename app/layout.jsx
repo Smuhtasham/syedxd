@@ -66,7 +66,7 @@ export default function RootLayout({ children }) {
         </noscript>
         <Backdrop />
         <SmoothScroll />
-        <Preloader />
+        <Preloader year={new Date().getFullYear()} />
         <Cursor />
         {children}
         <div className="grain" aria-hidden="true" />

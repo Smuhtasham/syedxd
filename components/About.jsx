@@ -5,6 +5,7 @@ import { useRef } from 'react'
 import { gsap, SplitText, useGSAP } from '@/lib/gsap'
 import { prefersReducedMotion } from '@/lib/runtime'
 import { about, site } from '@/lib/data'
+import Desk from './Desk'
 import Globe from './ui/Globe'
 import LocalTime from './ui/LocalTime'
 import SectionHeading from './ui/SectionHeading'
@@ -28,7 +29,7 @@ const CODE = [
 ]
 const TOKEN = { k: 'text-pink', v: 'text-violet-pale', s: 'text-teal', p: 'text-mute' }
 
-export default function About() {
+export default function About({ years }) {
   const root = useRef(null)
 
   useGSAP(
@@ -124,15 +125,15 @@ export default function About() {
 
           {/* Stats */}
           <Spotlight className="bento card grid grid-cols-3 gap-4 p-7 md:col-span-7 md:p-9">
-            {about.stats.map((stat) => (
-              <div key={stat.label} className="relative z-10 flex flex-col justify-between gap-6">
+            {about.stats.map(({ value = years, suffix, label }) => (
+              <div key={label} className="relative z-10 flex flex-col justify-between gap-6">
                 <p className="text-[clamp(2.2rem,4.4vw,4rem)] font-semibold leading-none tracking-[-0.05em]">
-                  <span className="stat-value tabular-nums" data-value={stat.value}>
-                    {stat.value.toLocaleString('en-US')}
+                  <span className="stat-value tabular-nums" data-value={value}>
+                    {value.toLocaleString('en-US')}
                   </span>
-                  <span className="text-gradient">{stat.suffix}</span>
+                  <span className="text-gradient">{suffix}</span>
                 </p>
-                <p className="text-sm leading-snug text-mute">{stat.label}</p>
+                <p className="text-sm leading-snug text-mute">{label}</p>
               </div>
             ))}
           </Spotlight>
@@ -152,7 +153,7 @@ export default function About() {
               <Globe home={site.coords} places={CLIENT_PLACES} className="mx-auto max-w-[380px]" />
             </div>
             <p className="label relative z-10 flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-teal" />
+              <span className="size-1.5 shrink-0 rounded-full bg-teal" />
               Working remotely with clients in California and Bristol
             </p>
           </Spotlight>
@@ -179,6 +180,8 @@ export default function About() {
               <span aria-hidden="true" className="ml-9 inline-block h-4 w-2 translate-y-0.5 bg-violet-soft animate-blink" />
             </pre>
           </Spotlight>
+
+          <Desk />
 
           {/* Education */}
           <Spotlight className="bento card grid gap-6 p-7 md:col-span-12 md:grid-cols-[180px_1fr_1fr] md:items-center md:p-9">

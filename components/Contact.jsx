@@ -11,7 +11,7 @@ import SectionHeading from './ui/SectionHeading'
 import SplitReveal from './ui/SplitReveal'
 import VariableProximity from './ui/VariableProximity'
 
-export default function Contact() {
+export default function Contact({ year }) {
   const root = useRef(null)
   const [copied, setCopied] = useState(false)
 
@@ -143,7 +143,7 @@ export default function Contact() {
 
       <div className="container-x relative">
         <div className="label flex flex-col gap-3 border-t border-line py-6 md:flex-row md:items-center md:justify-between">
-        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>© {year} {site.name}</span>
         <span>Built with Next.js, Three.js &amp; GSAP</span>
         <AnchorLink href="#top" className="transition-colors hover:text-fg">
           Back to top ↑
